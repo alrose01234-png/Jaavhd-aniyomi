@@ -1,69 +1,60 @@
-# Site observations from user screenshots and supplied HTML
+# Site observations from user-supplied HTML
 
-These observations come from mobile-browser screenshots and a partial homepage HTML document supplied on 2026-12-27. The HTML currently includes the document head and only the opening of the body; it does not yet include the video-card markup.
+Observations below are based on HTML pasted by the user on 2026-12-27 and the earlier page screenshots.
 
-## Observed pages
+## Routes
 
-- Site host: `www.javhdporn.net`
-- Homepage canonical URL: `https://www.javhdporn.net/`
-- Video detail URL pattern: `/video/{slug}/`
-- The supplied homepage JSON-LD declares a WordPress SearchAction target:
-  `https://www.javhdporn.net/?s={search_term_string}`
-- A screenshot previously showed a search-results page for `SSIS-870`, but its route was not enough to establish the canonical search URL. Prefer the SearchAction query format unless live page evidence establishes otherwise.
+- Homepage: `https://www.javhdporn.net/`
+- Video detail pattern: `/video/{slug}/`
+- WordPress SearchAction: `https://www.javhdporn.net/?s={search_term_string}`
+- Homepage head contains `<link rel="next" href="https://www.javhdporn.net/page/2/" />`.
+- The first next-page URL is confirmed. The pattern for later pages is plausible but not yet checked.
 
-## Homepage
+## Confirmed listing-card markup
 
-Screenshots show:
-- Header with menu, site logo, and search icon.
-- A "JAVHD Porn Videos" section.
-- Video cards display a thumbnail, title, view count, and duration.
+The user supplied this complete beginning of a real card:
 
-The supplied HTML head confirms:
-- WordPress site using the `kingtube` theme, version `1.10.1`.
-- jQuery 3.7.1 is loaded.
-- Homepage canonical URL is `https://www.javhdporn.net/`.
-- The Yoast JSON-LD graph identifies the page as a `CollectionPage`.
-- SearchAction target uses the `?s={search_term_string}` query parameter.
-- The supplied excerpt ends immediately after the opening `<body>` and page wrapper; it contains no listing-card or pagination markup.
+```html
+<article id="post-930499" data-video-uid="1" data-post-id="930499" class="thumb-block full-width loop-video">
+  <a class="archive-entry" href="https://www.javhdporn.net/video/mbraa-364/" title="MBRAA-364 Excessive Debut! / Natori Nene">
+    ...
+    <img class="video-img loaded" ... data-wpsrc="..." data-lazy-src="...">
+    <span class="views">84</span>
+    <span class="duration">01:10:00</span>
+    <header class="entry-header"><span>MBRAA-364 Excessive Debut! / Natori Nene</span></header>
+  </a>
+</article>
+```
 
-## Search results
+Confirmed selectors:
+- Card: `article.thumb-block`
+- Exclude native ad cards: `:not(.thumb-block-native-ad)`
+- Link: `a.archive-entry[href]`
+- Title: `header.entry-header span` (fallback: link `title` attribute)
+- Thumbnail: `img[data-lazy-src]`, with `data-wpsrc` fallback
+- Views: `span.views`
+- Duration: `span.duration`
 
-A screenshot shows:
-- Heading: "Search Results for: SSIS-870".
-- Result cards display thumbnails, title text, view counts, duration, and labels such as subtitle or uncensored status.
+An adjacent element `article#native-banner-ad-1.thumb-block-native-ad` was confirmed to be a native advertisement and must be excluded from catalog results.
 
-The exact result-card markup and pagination links remain unverified.
+## Detail page/player
 
-## Video detail
+Page inspected: `https://www.javhdporn.net/video/ssis-870/`
 
-- User supplied the detail URL: `https://www.javhdporn.net/video/ssis-870/`.
-- Screenshots show title and metadata labels including date, time, performers, studio, and tags.
-- A related-videos section appears below the detail content.
-- The player screenshot shows a player interface and separate outbound links, but does not establish a playable stream URL, stream format, or whether the player source can be handed to Aniyomi.
+User-supplied HTML fragments confirm:
+- `.responsive-player` CSS background contains a poster image.
+- `.wps-iframe-loader` is a loading indicator.
+- `.play-button` is the activation element.
+- A sponsored `#tracking-url` button links away from the page.
+- A separate download link points to K2S and is marked sponsored/nofollow.
 
-## Candidate selectors (unverified)
+User reports that pressing play opens an advertisement first; after closing it, the actual video loads. The original static HTML excerpt did not reveal the active player iframe or media URL.
 
-A publicly available third-party userscript suggested:
-- Listing card: `article.thumb-block`
-- Card title: `header.entry-header`
-- Duration: `.duration`
-- Views: `.views`
-- Listing container: `div:has(> article)`
-- Pagination pattern: `/page/{number}/`
+## Remaining unknowns
 
-These are leads only. Test them against current page HTML before implementation.
+- Search pagination beyond page 1.
+- Exact detail-page title/metadata selectors.
+- Current player iframe URL and whether it exposes a supported media URL.
+- Whether the stream is protected or requires a provider-specific browser player.
 
-## Not yet verified
-
-- Current listing-card HTML and image attributes.
-- Pagination links and behavior.
-- Search form submission and exact results URL for current site.
-- Detail-page metadata selectors.
-- Player iframe/embed URL, source URL, and stream format.
-- Whether the public player source can be obtained through ordinary page access.
-
-Do not guess selectors or media URLs. Do not bypass login, CAPTCHA, DRM, or other access controls.
-
-## Next evidence needed
-
-Please send the remainder of the homepage HTML starting after the opening `<body>` tag, especially the section containing the video cards and pagination. For playback, the detail-page HTML around the player/embed element will be needed separately.
+Do not infer a direct stream URL from the poster image, tracking link, download link, or historical player code.
