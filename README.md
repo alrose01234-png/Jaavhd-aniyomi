@@ -2,27 +2,29 @@
 
 An Aniyomi source implementation for the public JAVHD website.
 
-> **Status: initial Kotlin source committed; not yet built or installable.** The catalog, search, and detail-page parsing code has been started from the HTML supplied during development. A complete Gradle extension build scaffold, compilation, and in-app testing are still outstanding. Player extraction is not implemented because the current player source has not been verified as a supported, publicly accessible media URL.
+> **Status: initial Kotlin source and CI build workflow committed; build is pending.** Catalog, search, and basic detail parsing have been implemented from the HTML supplied during development. The build workflow has been added and its first run is queued. No installable APK is available until that run succeeds. Player extraction is not implemented because the current player has not been verified to expose a supported, publicly accessible media URL.
 
 ## Current implementation
 
-- `src/en/javhd/Javhd.kt` — initial extensions-lib v17-style source class.
-- Catalog cards: `article.thumb-block:not(.thumb-block-native-ad)`.
-- Card link: `a.archive-entry[href]`.
-- Card title: `header.entry-header span`, with link-title fallback.
-- Thumbnail: `img[data-lazy-src]`, then `data-wpsrc`, then `src`.
-- Views and duration: `span.views` and `span.duration`.
-- Search: WordPress query format `/?s={query}`.
-- Pagination: homepage advertises `/page/2/`; later page behavior still needs live verification.
-- Details: basic metadata parsing is present but selectors need validation against a complete detail-page HTML sample.
+- `src/en/javhd/src/eu/kanade/tachiyomi/animeextension/en/javhd/Javhd.kt` — source class targeting extensions-lib v17.
+- `src/en/javhd/build.gradle` — module metadata, including NSFW flag and lib version 17.
+- Catalog card parsing excludes native-ad cards.
+- Search uses WordPress query format `/?s={query}`.
+- Homepage first next-page URL is `/page/2/`; later pagination still needs live verification.
+- Basic detail metadata parsing and one-episode mapping are present.
+
+## Build
+
+- `.github/workflows/build-javhd.yml` checks out a pinned extensions source build template, inserts this module, and runs `:src:en:javhd:assembleDebug`.
+- Successful APKs are uploaded as a GitHub Actions artifact.
+- The first build has been triggered; check the [Actions page](https://github.com/alrose01234-png/Jaavhd-aniyomi/actions) for its result.
 
 ## Not implemented yet
 
-- Gradle project/module setup and dependency pinning for the user's Aniyomi Preview r8135.
 - Verified player/hoster extraction.
-- APK build, install, and runtime testing.
-- GitHub Actions build and release workflow.
+- Successful compilation and runtime testing.
+- An installable APK until CI produces one.
 
 ## Safety and scope
 
-The extension must not rehost media or bypass DRM, authentication, paywalls, CAPTCHAs, anti-bot protections, or other access controls. The sponsored tracking button and separate file-host download link are not treated as playable streams. Playback must remain marked unsupported until a normal, supported media URL is verified and tested.
+The extension must not rehost media or bypass DRM, authentication, paywalls, CAPTCHAs, anti-bot protections, or other access controls. The sponsored tracking button and separate file-host download link are not treated as playable streams. Playback remains unsupported until a normal, supported media URL is verified and tested.
