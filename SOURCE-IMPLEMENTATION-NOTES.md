@@ -3,63 +3,66 @@
 ## Target
 
 - Website: `https://www.javhdporn.net/`
-- Project/repository: `Jaavhd-aniyomi`
-- Intended source language: English (`en`)
-- Intended source type: Aniyomi HTTP source
-- Adult content: intended for adults; retain appropriate NSFW metadata and warnings.
+- Repository: `Jaavhd-aniyomi`
+- Language: English (`en`)
+- Adult-content source: NSFW classification is required in extension metadata.
 
-## Verification required before coding
+## Current code
 
-The target site could not be reliably inspected during initial setup. Do not invent selectors, routes, API endpoints, or media extraction rules. Verify the following against ordinary publicly accessible pages:
+Initial Kotlin source committed at `src/en/javhd/Javhd.kt`.
 
-1. Homepage and catalog/listing URL patterns.
-2. Search URL and query parameter behavior.
-3. Pagination links and page numbering.
-4. Detail page title, thumbnail, description, and video listing selectors.
-5. Video page/player structure and any publicly exposed stream links.
-6. Whether the site requires login or other access restrictions.
+Implemented in source code:
+- Suspend catalog, latest, and search entry points.
+- WordPress search query route `/?s={query}`.
+- Listing card parsing using the user-supplied HTML selectors.
+- Basic detail-page metadata and single-item episode mapping.
 
-## Implementation checklist
+Not yet verified or complete:
+- Search pagination route after page 1.
+- Whether the site's `rel=next` link is consistently present on later pages.
+- Detail title/description selectors against the complete current HTML.
+- Gradle module setup and dependency coordinates compatible with extensions-lib v17.
+- Compilation and runtime behavior in Aniyomi Preview r8135.
+- A supported player URL or media source.
 
-- [ ] Confirm current site availability and page structure.
-- [ ] Implement catalog and search requests.
-- [ ] Parse listing cards and pagination.
-- [ ] Parse detail pages and metadata.
-- [ ] Parse video pages using only publicly accessible information.
-- [ ] Add tests for representative pages.
-- [ ] Build the extension APK.
-- [ ] Install and test on Aniyomi.
-- [ ] Add a release workflow and extension index only after successful testing.
+## Confirmed Aniyomi target
+
+User's installed app: **Aniyomi Preview r8135**, build `97414446b`, dated 2026-09-15. The project targets the extensions-lib v17 suspend source API:
+- `getPopularAnime`, `getLatestUpdates`, `getSearchAnime`
+- `getAnimeEpisodeUpdate`
+- `getHosterList` and `getVideoList(hoster)`
+
+Official API reference:
+- https://github.com/aniyomiorg/aniyomi/blob/main/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/animesource/AnimeSource.kt
+- https://github.com/aniyomiorg/aniyomi/blob/main/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/animesource/online/AnimeHttpSource.kt
+
+## Player findings
+
+The supplied detail-page HTML contains:
+- `.responsive-player` background thumbnail CSS.
+- `.wps-iframe-loader` loading element.
+- `.play-button` activation element.
+- A sponsored `#tracking-url` button.
+- A separate K2S download link.
+
+The user reports that tapping play first opens an advertisement, and after closing it the actual video loads. The static HTML excerpt did not include a playable iframe or media URL. A historical third-party discussion describes an older JAVHD implementation that dynamically inserted an iframe named `playeriframe` and generated a `blob:` URL. This is historical evidence only and is not confirmation of the current implementation.
+
+The current source deliberately returns no hosters/videos. Do not present the tracking button or file-host download link as playback. Do not attempt DRM or access-control circumvention.
+
+## Build checklist
+
+- [x] Homepage HTML and listing-card markup received.
+- [x] Search target confirmed from WordPress SearchAction metadata.
+- [x] Homepage first next-page URL confirmed as `/page/2/`.
+- [x] Initial Kotlin catalog/search/detail implementation committed.
+- [ ] Verify pagination beyond the first page.
+- [ ] Verify detail selectors with full current page HTML.
+- [ ] Establish a reproducible Gradle project targeting extensions-lib v17.
+- [ ] Compile the extension.
+- [ ] Install and test in Aniyomi Preview r8135.
+- [ ] Implement playback only if a normal supported media URL is exposed.
+- [ ] Add CI build and release artifacts after the project builds successfully.
 
 ## Constraints
 
-Do not bypass DRM, login requirements, paywalls, CAPTCHAs, anti-bot protections, or other access controls. Do not rehost or redistribute the site's media files. If playback behavior cannot be verified through normal public access, document the limitation rather than attempting to circumvent it.
-
-
-## Confirmed Aniyomi compatibility target
-
-User's installed app is **Aniyomi Preview r8135**, build `97414446b`, dated 2026-09-15. The official Aniyomi release information for this build confirms support for **extensions-lib v17**.
-
-Implementation must target the v17 source contract, not legacy RxJava-only APIs:
-
-- Catalog/search use the suspend `getPopularAnime`, `getLatestUpdates`, and `getSearchAnime` methods.
-- Details/episodes use the combined `getAnimeEpisodeUpdate` method.
-- Playback uses `getHosterList` followed by `getVideoList(hoster)`; the legacy episode-based video method is deprecated.
-- The source API defines `Hoster` and `Video` models for player handoff.
-
-References:
-- Aniyomi download/changelog: https://aniyomi.org/download/
-- Aniyomi v17 source interface: https://github.com/aniyomiorg/aniyomi/blob/main/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/animesource/AnimeSource.kt
-- Hoster model documentation: https://extension-docs.aniyomi.org/extensions-lib/eu.kanade.tachiyomi.animesource.model/-hoster/index.html
-
-## Build status
-
-- [x] User's Aniyomi target version identified.
-- [x] extensions-lib v17 compatibility confirmed from official release information.
-- [ ] Confirm current repository build template and dependency coordinates for v17.
-- [ ] Verify JAVHD public HTML and selectors.
-- [ ] Implement catalog, search, details, and hoster parsing.
-- [ ] Verify whether a supported public video URL is exposed to the source.
-- [ ] Compile and test on the user's Aniyomi Preview r8135.
-
-The site/player inspection remains incomplete. The screenshots establish the visible page layout but do not establish the underlying HTML selectors or a direct playable stream URL. Do not mark playback as working until a real test succeeds.
+Do not bypass DRM, login requirements, paywalls, CAPTCHAs, anti-bot protections, or other access controls. Do not rehost or redistribute media files. Do not claim the extension or APK is functional until compilation and in-app testing succeed.
