@@ -37,6 +37,10 @@ jobs:
           text = path.read_text()
           text = text.replace("\nloadAllIndividualExtensions()\n", '\nloadIndividualExtension("en", "javhd")\n')
           path.write_text(text)
+          common = Path("build-root/common.gradle")
+          common_text = common.read_text()
+          common_text = common_text.replace("    implementation(libs.commons.text)\n", "")
+          common.write_text(common_text)
           PY
 
       - name: Set up Java
