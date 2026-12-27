@@ -1,0 +1,60 @@
+name: Build JAVHD extension
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/en/javhd/**"
+      - ".github/workflows/build-javhd.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this project
+        uses: actions/checkout@v4
+        with:
+          path: project
+
+      - name: Check out the extensions-lib 17 build template
+        uses: actions/checkout@v4
+        with:
+          repository: salmanbappi/sb-extensions-source
+          ref: 1a915f1873128c51a29d9d575f073cca452b97de
+          path: build-root
+
+      - name: Add the JAVHD module to the build template
+        run: |
+          mkdir -p build-root/src/en
+          cp -R project/src/en/javhd build-root/src/en/javhd
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("build-root/settings.gradle.kts")
+          text = path.read_text()
+          text = text.replace("loadAllIndividualExtensions()", 'loadIndividualExtension("en", "javhd")')
+          path.write_text(text)
+          PY
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compile and assemble the extension
+        working-directory: build-root
+        run: ./gradlew :src:en:javhd:assembleDebug --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: javhd-aniyomi-debug
+          path: build-root/src/en/javhd/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
