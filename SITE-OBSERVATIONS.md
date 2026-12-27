@@ -35,3 +35,17 @@ The screenshots do not reveal CSS selectors, pagination behavior, full detail sl
 ## Next evidence needed
 
 Please copy and send the complete URL from the address bar while viewing the SSIS-870 detail page. If possible, also share the page source or a screenshot showing the actual player controls after scrolling to the player area.
+
+
+## Additional public reference (unverified against current HTML)
+
+A publicly available third-party userscript for JAVHD identifies these listing selectors:
+
+- Listing card: `article.thumb-block`
+- Card title: `header.entry-header`
+- Duration: `.duration`
+- Views: `.views`
+- Listing container: `div:has(> article)`
+- Pagination pattern: `/page/{number}/`
+
+The userscript is useful as a lead, not authoritative site documentation. These selectors must be tested against current pages before being treated as stable. Search results also show the visible route pattern `/search/{query}`, and the user-confirmed detail route `/video/{slug}/`.
