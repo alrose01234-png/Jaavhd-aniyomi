@@ -35,11 +35,11 @@ jobs:
           from pathlib import Path
           path = Path("build-root/settings.gradle.kts")
           text = path.read_text()
-          text = text.replace("\nloadAllIndividualExtensions()\n", '\nloadIndividualExtension("en", "javhd")\n')
+          text = text.replace("\\nloadAllIndividualExtensions()\\n", '\\nloadIndividualExtension("en", "javhd")\\n')
           path.write_text(text)
           common = Path("build-root/common.gradle")
           common_text = common.read_text()
-          common_text = common_text.replace("    implementation(libs.commons.text)\n", "")
+          common_text = common_text.replace("    implementation(libs.commons.text)\\n", "")
           common.write_text(common_text)
           PY
 
@@ -54,9 +54,23 @@ jobs:
 
       - name: Compile and assemble the extension
         working-directory: build-root
-        run: ./gradlew :src:en:javhd:assembleDebug --stacktrace
+        shell: bash
+        run: |
+          set +e
+          ./gradlew :src:en:javhd:assembleDebug --stacktrace --info 2>&1 | tee "$GITHUB_WORKSPACE/javhd-build.log"
+          result=${PIPESTATUS[0]}
+          exit "$result"
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: javhd-build-log
+          path: javhd-build.log
+          if-no-files-found: ignore
 
       - name: Upload debug APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: javhd-aniyomi-debug
