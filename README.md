@@ -1,22 +1,28 @@
 # Jaavhd-aniyomi
 
-An Aniyomi extension project for the public JAVHD website.
+An Aniyomi source implementation for the public JAVHD website.
 
-> **Status: starter scaffold only.** This repository does not yet contain a working Aniyomi source or installable APK. The site's page structure, search and listing routes, pagination, and playback flow still need to be inspected and tested before implementation can be considered functional.
+> **Status: initial Kotlin source committed; not yet built or installable.** The catalog, search, and detail-page parsing code has been started from the HTML supplied during development. A complete Gradle extension build scaffold, compilation, and in-app testing are still outstanding. Player extraction is not implemented because the current player source has not been verified as a supported, publicly accessible media URL.
 
-## Planned implementation
+## Current implementation
 
-- Implement an Aniyomi `AnimeHttpSource` in Kotlin.
-- Verify the site's catalog, detail pages, search, pagination, and video extraction using ordinary publicly accessible pages.
-- Add source metadata and appropriate language/category settings.
-- Build and test the extension with the Aniyomi extension tooling.
-- Publish tested build artifacts and an extension index through GitHub Actions.
+- `src/en/javhd/Javhd.kt` — initial extensions-lib v17-style source class.
+- Catalog cards: `article.thumb-block:not(.thumb-block-native-ad)`.
+- Card link: `a.archive-entry[href]`.
+- Card title: `header.entry-header span`, with link-title fallback.
+- Thumbnail: `img[data-lazy-src]`, then `data-wpsrc`, then `src`.
+- Views and duration: `span.views` and `span.duration`.
+- Search: WordPress query format `/?s={query}`.
+- Pagination: homepage advertises `/page/2/`; later page behavior still needs live verification.
+- Details: basic metadata parsing is present but selectors need validation against a complete detail-page HTML sample.
 
-## Repository layout
+## Not implemented yet
 
-- `SOURCE-IMPLEMENTATION-NOTES.md` — verification checklist and implementation notes.
-- `.github/workflows/README.md` — notes for the future build/release workflow.
+- Gradle project/module setup and dependency pinning for the user's Aniyomi Preview r8135.
+- Verified player/hoster extraction.
+- APK build, install, and runtime testing.
+- GitHub Actions build and release workflow.
 
 ## Safety and scope
 
-The extension should link to content hosted by the source website and should not rehost media. It must not bypass DRM, authentication, paywalls, or anti-bot/access controls. Do not claim playback support until it has been verified on a test build.
+The extension must not rehost media or bypass DRM, authentication, paywalls, CAPTCHAs, anti-bot protections, or other access controls. The sponsored tracking button and separate file-host download link are not treated as playable streams. Playback must remain marked unsupported until a normal, supported media URL is verified and tested.
