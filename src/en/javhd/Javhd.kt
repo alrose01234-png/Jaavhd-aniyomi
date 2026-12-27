@@ -86,7 +86,7 @@ class Javhd : AnimeHttpSource() {
                     description = listOfNotNull(
                         views?.takeIf(String::isNotBlank),
                         duration?.takeIf(String::isNotBlank),
-                    ).joinToString(" • ").ifBlank { null }
+                    ).joinToString(" • ").takeIf { it.isNotBlank() }
                 }
                 anime
             }
@@ -105,9 +105,8 @@ class Javhd : AnimeHttpSource() {
             val document = fetchDocument(baseUrl + anime.url)
             anime.copy().apply {
                 title = document.selectFirst("h1.entry-title, .entry-title")
-                    ?.text()?.trim()
-                    ?.ifBlank { null }
-                    ?: document.selectFirst("meta[property=og:title]")?.attr("content")
+                    ?.text()?.trim()?.takeIf { it.isNotBlank() }
+                    ?: document.selectFirst("meta[property=og:title]")?.attr("content")?.takeIf { it.isNotBlank() }
                     ?: title
 
                 val descriptionText = document.selectFirst("#video-infos, .video-infos, .entry-content")
@@ -115,7 +114,7 @@ class Javhd : AnimeHttpSource() {
                 if (!descriptionText.isNullOrBlank()) description = descriptionText
 
                 if (thumbnail_url.isNullOrBlank()) {
-                    thumbnail_url = extractPlayerThumbnail(document.html()) 
+                    thumbnail_url = extractPlayerThumbnail(document.html())
                 }
                 initialized = true
             }
