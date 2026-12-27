@@ -1,46 +1,49 @@
-# Site observations from user screenshots
+# Site observations from user screenshots and supplied HTML
 
-These observations come from three mobile-browser screenshots supplied on 2026-12-27. They are visual observations only; no HTML, DOM, network requests, or player source was available.
+These observations come from mobile-browser screenshots and a partial homepage HTML document supplied on 2026-12-27. The HTML currently includes the document head and only the opening of the body; it does not yet include the video-card markup.
 
 ## Observed pages
 
-- Homepage host: `javhdporn.net`
-- Search page pattern: `/search/{query}`
-- Video detail page pattern: `/video/{slug}`
-
-The screenshots show a search for `SSIS-870`. The visible detail-page address is truncated in the screenshot, so the complete slug is not confirmed.
+- Site host: `www.javhdporn.net`
+- Homepage canonical URL: `https://www.javhdporn.net/`
+- Video detail URL pattern: `/video/{slug}/`
+- The supplied homepage JSON-LD declares a WordPress SearchAction target:
+  `https://www.javhdporn.net/?s={search_term_string}`
+- A screenshot previously showed a search-results page for `SSIS-870`, but its route was not enough to establish the canonical search URL. Prefer the SearchAction query format unless live page evidence establishes otherwise.
 
 ## Homepage
 
+Screenshots show:
 - Header with menu, site logo, and search icon.
 - A "JAVHD Porn Videos" section.
 - Video cards display a thumbnail, title, view count, and duration.
 
+The supplied HTML head confirms:
+- WordPress site using the `kingtube` theme, version `1.10.1`.
+- jQuery 3.7.1 is loaded.
+- Homepage canonical URL is `https://www.javhdporn.net/`.
+- The Yoast JSON-LD graph identifies the page as a `CollectionPage`.
+- SearchAction target uses the `?s={search_term_string}` query parameter.
+- The supplied excerpt ends immediately after the opening `<body>` and page wrapper; it contains no listing-card or pagination markup.
+
 ## Search results
 
+A screenshot shows:
 - Heading: "Search Results for: SSIS-870".
 - Result cards display thumbnails, title text, view counts, duration, and labels such as subtitle or uncensored status.
 
+The exact result-card markup and pagination links remain unverified.
+
 ## Video detail
 
-- Title and metadata are visible.
-- Metadata labels include date, time, performers, studio, and tags.
+- User supplied the detail URL: `https://www.javhdporn.net/video/ssis-870/`.
+- Screenshots show title and metadata labels including date, time, performers, studio, and tags.
 - A related-videos section appears below the detail content.
-- The screenshot does not establish the actual video player URL, stream format, or whether the visible media block is playable.
+- The player screenshot shows a player interface and separate outbound links, but does not establish a playable stream URL, stream format, or whether the player source can be handed to Aniyomi.
 
-## Not yet verified
+## Candidate selectors (unverified)
 
-The screenshots do not reveal CSS selectors, pagination behavior, full detail slugs, the search form's exact submission method, or player/stream extraction. These must be inspected from page HTML and ordinary public requests before implementation. Do not guess them.
-
-## Next evidence needed
-
-Please copy and send the complete URL from the address bar while viewing the SSIS-870 detail page. If possible, also share the page source or a screenshot showing the actual player controls after scrolling to the player area.
-
-
-## Additional public reference (unverified against current HTML)
-
-A publicly available third-party userscript for JAVHD identifies these listing selectors:
-
+A publicly available third-party userscript suggested:
 - Listing card: `article.thumb-block`
 - Card title: `header.entry-header`
 - Duration: `.duration`
@@ -48,4 +51,19 @@ A publicly available third-party userscript for JAVHD identifies these listing s
 - Listing container: `div:has(> article)`
 - Pagination pattern: `/page/{number}/`
 
-The userscript is useful as a lead, not authoritative site documentation. These selectors must be tested against current pages before being treated as stable. Search results also show the visible route pattern `/search/{query}`, and the user-confirmed detail route `/video/{slug}/`.
+These are leads only. Test them against current page HTML before implementation.
+
+## Not yet verified
+
+- Current listing-card HTML and image attributes.
+- Pagination links and behavior.
+- Search form submission and exact results URL for current site.
+- Detail-page metadata selectors.
+- Player iframe/embed URL, source URL, and stream format.
+- Whether the public player source can be obtained through ordinary page access.
+
+Do not guess selectors or media URLs. Do not bypass login, CAPTCHA, DRM, or other access controls.
+
+## Next evidence needed
+
+Please send the remainder of the homepage HTML starting after the opening `<body>` tag, especially the section containing the video cards and pagination. For playback, the detail-page HTML around the player/embed element will be needed separately.
